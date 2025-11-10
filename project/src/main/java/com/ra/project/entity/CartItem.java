@@ -19,7 +19,9 @@ public class CartItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long cartItemId;
 
-    private Integer quantity;
+    @Column(nullable = false)
+    private Integer quantity = 0;
+
     private BigDecimal price;
 
     @ManyToOne
@@ -29,4 +31,12 @@ public class CartItem {
     @ManyToOne
     @JoinColumn(name = "product_id")
     private Product product;
+
+    @Column(nullable = true)
+    private String color;
+
+    @Column(nullable = true)
+    private String size;
+
+
 }

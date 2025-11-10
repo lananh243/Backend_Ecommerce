@@ -5,13 +5,9 @@ import com.cloudinary.utils.ObjectUtils;
 import com.ra.project.dto.request.ProductRequest;
 import com.ra.project.dto.response.BaseResponse;
 import com.ra.project.dto.response.ProductResponse;
-import com.ra.project.entity.Category;
-import com.ra.project.entity.Product;
-import com.ra.project.entity.SearchHistory;
+import com.ra.project.entity.*;
 import com.ra.project.mapper.ProductMapper;
-import com.ra.project.repository.CategoryRepository;
-import com.ra.project.repository.ProductRepository;
-import com.ra.project.repository.SearchHistoryRepository;
+import com.ra.project.repository.*;
 import com.ra.project.service.ProductService;
 import jakarta.persistence.Id;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -40,6 +37,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Autowired
     private SearchHistoryRepository searchHistoryRepository;
+
+    @Autowired
+    private ColorRepository colorRepository;
+
+    @Autowired
+    private SizeRepository sizeRepository;
 
     @Override
     public BaseResponse<List<ProductResponse>> getAllProducts() {
@@ -87,8 +90,35 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productRepository.save(product);
-        return BaseResponse.success(201, "Thêm sản phẩm thành công", ProductMapper.toResponse(product));
 
+        // Lưu danh sách màu
+        List<Color> colorList = new ArrayList<>();
+        if (request.getColors() != null && !request.getColors().isEmpty()) {
+            colorList = request.getColors().stream()
+                    .map(color -> Color.builder()
+                            .colorName(color.trim())
+                            .product(product)
+                            .build())
+                    .collect(Collectors.toList());
+            colorRepository.saveAll(colorList);
+        }
+
+        // Lưu danh sách size
+        List<Size> sizeList = new ArrayList<>();
+        if (request.getSizes() != null && !request.getSizes().isEmpty()) {
+            sizeList = request.getSizes().stream()
+                    .map(size -> Size.builder()
+                            .sizeName(size.trim())
+                            .product(product)
+                            .build())
+                    .collect(Collectors.toList());
+            sizeRepository.saveAll(sizeList);
+        }
+
+        product.setColors(colorList);
+        product.setSizes(sizeList);
+
+        return BaseResponse.success(201, "Thêm sản phẩm thành công", ProductMapper.toResponse(product));
     }
 
     @Override

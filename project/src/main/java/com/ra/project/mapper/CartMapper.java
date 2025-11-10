@@ -7,13 +7,16 @@ import java.math.BigDecimal;
 
 public class CartMapper {
     public static CartItemResponse toResponse(CartItem item) {
+        int qty = item.getQuantity() != null ? item.getQuantity() : 0;
+        BigDecimal price = item.getPrice() != null ? item.getPrice() : BigDecimal.ZERO;
+
         return CartItemResponse.builder()
                 .cartItemId(item.getCartItemId())
-                .productId(item.getProduct().getProductId())
-                .productName(item.getProduct().getProductName())
-                .price(item.getPrice())
-                .quantity(item.getQuantity())
-                .total(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .product(ProductMapper.toResponse(item.getProduct()))
+                .quantity(qty)
+                .total(price.multiply(BigDecimal.valueOf(qty)))
+                .color(item.getColor())
+                .size(item.getSize() )
                 .build();
     }
 }

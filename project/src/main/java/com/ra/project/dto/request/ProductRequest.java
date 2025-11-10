@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -17,4 +18,6 @@ public class ProductRequest {
     private Integer stockQuantity;
     private Long categoryId;
     private MultipartFile image;
+    private List<String> colors;
+    private List<String> sizes;
 }

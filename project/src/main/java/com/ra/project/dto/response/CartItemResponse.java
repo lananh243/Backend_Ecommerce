@@ -13,9 +13,9 @@ import java.math.BigDecimal;
 @Builder
 public class CartItemResponse {
     private Long cartItemId;
-    private Long productId;
-    private String productName;
-    private BigDecimal price;
+    private ProductResponse product;
     private Integer quantity;
     private BigDecimal total;
+    private String color;
+    private String size;
 }
